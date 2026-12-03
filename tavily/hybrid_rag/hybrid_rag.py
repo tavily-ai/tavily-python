@@ -44,7 +44,7 @@ def _validate_index(client):
         
         if not field_exists:
             raise ValueError(f"Field '{client.embeddings_field}' does not exist in "
-                             "index '{client.index}'.")
+                             f"index '{client.index}'.")
         
         index_exists = True
         
