@@ -1,7 +1,7 @@
 import asyncio
 import json
 import os
-from typing import Literal, Sequence, Optional, List, Union, AsyncGenerator, Awaitable
+from typing import Dict, Literal, Sequence, Optional, List, Union, AsyncGenerator, Awaitable
 
 import httpx
 
@@ -46,7 +46,7 @@ class AsyncTavilyClient:
 
     def __init__(self, api_key: Optional[str] = None,
                  company_info_tags: Sequence[str] = ("news", "general", "finance"),
-                 proxies: Optional[dict[str, str]] = None,
+                 proxies: Optional[Dict[str, str]] = None,
                  api_base_url: Optional[str] = None,
                  client_source: Optional[str] = None,
                  project_id: Optional[str] = None,
