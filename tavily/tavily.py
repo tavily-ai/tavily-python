@@ -2,7 +2,7 @@ import requests
 import json
 import os
 import warnings
-from typing import Literal, Sequence, Optional, List, Union, Generator
+from typing import Dict, Literal, Sequence, Optional, List, Union, Generator
 from .utils import get_max_items_from_list
 from .errors import (
     UsageLimitExceededError,
@@ -45,7 +45,7 @@ class TavilyClient:
     def __init__(
         self,
         api_key: Optional[str] = None,
-        proxies: Optional[dict[str, str]] = None,
+        proxies: Optional[Dict[str, str]] = None,
         api_base_url: Optional[str] = None,
         client_source: Optional[str] = None,
         project_id: Optional[str] = None,
