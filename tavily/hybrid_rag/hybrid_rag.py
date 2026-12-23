@@ -131,30 +131,33 @@ class TavilyHybridClient():
         if max_foreign is None:
             max_foreign = max_results
 
-        query_embeddings = self.embedding_function([query], 'search_query')[0]
+        if max_local > 0:
+            query_embeddings = self.embedding_function([query], 'search_query')[0]
 
-        # Search the local collection
-        local_results = list(self.collection.aggregate([
-            {
-                "$vectorSearch": {
-                    "index": self.index,
-                    "path": self.embeddings_field,
-                    "queryVector": query_embeddings,
-                    "numCandidates": max_local + 3,
-                    "limit": max_local
+            # Search the local collection
+            local_results = list(self.collection.aggregate([
+                {
+                    "$vectorSearch": {
+                        "index": self.index,
+                        "path": self.embeddings_field,
+                        "queryVector": query_embeddings,
+                        "numCandidates": max_local + 3,
+                        "limit": max_local
+                    }
+                },
+                {
+                    "$project": {
+                        "_id": 0,
+                        "content": f"${self.content_field}",
+                        "score": {
+                            "$meta": "vectorSearchScore"
+                        },
+                        "origin": "local"
+                    }
                 }
-            },
-            {
-                "$project": {
-                    "_id": 0,
-                    "content": f"${self.content_field}",
-                    "score": {
-                        "$meta": "vectorSearchScore"
-                    },
-                    "origin": "local"
-                }
-            }
-        ]))
+            ]))
+        else:
+            local_results = []
 
         # Search using tavily
         if max_foreign > 0:
