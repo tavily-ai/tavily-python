@@ -4,7 +4,7 @@ import asyncio
 
 import tavily.tavily as sync_tavily
 import tavily.async_tavily as async_tavily
-from tavily.errors import InvalidAPIKeyError
+from tavily.errors import InvalidAPIKeyError, TavilyKeylessLimitError, UsageLimitExceededError
 
 @pytest.fixture
 def set_api_key():
@@ -50,3 +50,40 @@ def test_invalid_api_key():
     with pytest.raises(InvalidAPIKeyError):
         print(async_tavily.httpx.AsyncClient.post)
         print(asyncio.run(async_tavily.AsyncTavilyClient(api_key="invalid_api_key").search("What is Tavily?")))
+
+
+@pytest.mark.parametrize("api_key", ["", "tvly-test"], ids=["keyless", "keyed"])
+@pytest.mark.parametrize("use_async", [False, True], ids=["sync", "async"])
+def test_search_rate_limit_envelope(sync_interceptor, async_interceptor, api_key, use_async):
+    error = {
+        "code": "rate_limit",
+        "message": "Try again later",
+        "window": "minute",
+        "retry_after_seconds": 15,
+        "next_actions": [{"type": "retry"}],
+    }
+    interceptor = async_interceptor if use_async else sync_interceptor
+    interceptor.set_response(429, json={"error": error, "detail": {"error": "Quota reached"}})
+
+    async def search():
+        async with async_tavily.AsyncTavilyClient(api_key=api_key) as client:
+            await client.search("example")
+
+    with pytest.raises(UsageLimitExceededError) as exc:
+        if use_async:
+            asyncio.run(search())
+        else:
+            with sync_tavily.TavilyClient(api_key=api_key) as client:
+                client.search("example")
+
+    if api_key:
+        # TavilyKeylessLimitError is also a UsageLimitExceededError.
+        assert type(exc.value) is UsageLimitExceededError
+        assert str(exc.value) == "Quota reached"
+    else:
+        assert isinstance(exc.value, TavilyKeylessLimitError)
+        assert str(exc.value) == error["message"]
+        assert exc.value.code == error["code"]
+        assert exc.value.window == error["window"]
+        assert exc.value.retry_after_seconds == error["retry_after_seconds"]
+        assert exc.value.next_actions == error["next_actions"]
