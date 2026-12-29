@@ -50,3 +50,39 @@ def test_invalid_api_key():
     with pytest.raises(InvalidAPIKeyError):
         print(async_tavily.httpx.AsyncClient.post)
         print(asyncio.run(async_tavily.AsyncTavilyClient(api_key="invalid_api_key").search("What is Tavily?")))
+
+class _ErrorResponse:
+    status_code = 400
+
+    def __init__(self, body):
+        self._body = body
+
+    def json(self):
+        return self._body
+
+
+@pytest.mark.parametrize(
+    "body,expected",
+    [
+        ({"detail": "query is required"}, "query is required"),
+        ({"detail": {"error": "nested message"}}, "nested message"),
+        ("plain message", "plain message"),
+        ({}, ""),
+        ({"detail": {"unexpected": "shape"}}, ""),
+    ],
+)
+@pytest.mark.parametrize(
+    "client_factory",
+    [
+        lambda: sync_tavily.TavilyClient(api_key="<redacted>"),
+        lambda: async_tavily.AsyncTavilyClient(api_key="<redacted>"),
+    ],
+    ids=["sync", "async"],
+)
+def test_error_detail_is_preserved(client_factory, body, expected):
+    from tavily.errors import BadRequestError
+
+    with pytest.raises(BadRequestError) as excinfo:
+        client_factory()._handle_error_response(_ErrorResponse(body))
+
+    assert str(excinfo.value) == expected

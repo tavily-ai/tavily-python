@@ -152,10 +152,11 @@ class AsyncTavilyClient:
 
         detail = ""
         if isinstance(body, dict):
-            try:
-                detail = body.get("detail", {}).get("error", None) or ""
-            except Exception:
-                detail = ""
+            raw_detail = body.get("detail")
+            if isinstance(raw_detail, str):
+                detail = raw_detail
+            elif isinstance(raw_detail, dict):
+                detail = raw_detail.get("error") or ""
         elif isinstance(body, str):
             detail = body
 
