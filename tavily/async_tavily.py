@@ -210,7 +210,7 @@ class AsyncTavilyClient:
             include_answer: Union[bool, Literal["basic", "advanced"]] = None,
             include_raw_content: Union[bool, Literal["markdown", "text"]] = None,
             include_images: bool = None,
-            timeout: float = 60,
+            timeout: Optional[float] = 60,
             country: str = None,
             auto_parameters: bool = None,
             include_favicon: bool = None,
@@ -258,7 +258,7 @@ class AsyncTavilyClient:
         if kwargs:
             data.update(kwargs)
 
-        timeout = min(timeout, 120)
+        timeout = min(timeout, 120) if timeout is not None else None
 
         try:
             response = await self._client.post("/search", content=json.dumps(data), timeout=timeout, **({"headers": override_headers} if override_headers else {}))
@@ -286,7 +286,7 @@ class AsyncTavilyClient:
                      include_answer: Union[bool, Literal["basic", "advanced"]] = None,
                      include_raw_content: Union[bool, Literal["markdown", "text"]] = None,
                      include_images: bool = None,
-                     timeout: float = 60,
+                     timeout: Optional[float] = 60,
                      country: str = None,
                      auto_parameters: bool = None,
                      include_favicon: bool = None,
@@ -301,7 +301,7 @@ class AsyncTavilyClient:
         """
         Combined search method. Set search_depth to either "basic", "advanced", "fast", or "ultra-fast".
         """
-        timeout = min(timeout, 120)
+        timeout = min(timeout, 120) if timeout is not None else None
         response_dict = await self._search(query,
                                            search_depth=search_depth,
                                            topic=topic,
@@ -620,7 +620,7 @@ class AsyncTavilyClient:
                                  include_domains: Sequence[str] = None,
                                  exclude_domains: Sequence[str] = None,
                                  max_tokens: int = 4000,
-                                 timeout: float = 60,
+                                 timeout: Optional[float] = 60,
                                  country: str = None,
                                  include_favicon: bool = None,
                                  **kwargs,  # Accept custom arguments
@@ -634,7 +634,7 @@ class AsyncTavilyClient:
         Returns a string of JSON containing the search context up to context limit.
         """
         self._check_keyless_supported("get_search_context")
-        timeout = min(timeout, 120)
+        timeout = min(timeout, 120) if timeout is not None else None
         response_dict = await self._search(query,
                                            search_depth=search_depth,
                                            topic=topic,
@@ -662,7 +662,7 @@ class AsyncTavilyClient:
                          max_results: int = 5,
                          include_domains: Sequence[str] = None,
                          exclude_domains: Sequence[str] = None,
-                         timeout: float = 60,
+                         timeout: Optional[float] = 60,
                          country: str = None,
                          include_favicon: bool = None,
                          **kwargs,  # Accept custom arguments
@@ -671,7 +671,7 @@ class AsyncTavilyClient:
         Q&A search method. Search depth is advanced by default to get the best answer.
         """
         self._check_keyless_supported("qna_search")
-        timeout = min(timeout, 120)
+        timeout = min(timeout, 120) if timeout is not None else None
         response_dict = await self._search(query,
                                            search_depth=search_depth,
                                            topic=topic,
@@ -693,12 +693,12 @@ class AsyncTavilyClient:
                                query: str,
                                search_depth: Literal["basic", "advanced", "fast", "ultra-fast"] = "advanced",
                                max_results: int = 5,
-                               timeout: float = 60,
+                               timeout: Optional[float] = 60,
                                country: str = None,
                                ) -> Sequence[dict]:
         """ Company information search method. Search depth is advanced by default to get the best answer. """
         self._check_keyless_supported("get_company_info")
-        timeout = min(timeout, 120)
+        timeout = min(timeout, 120) if timeout is not None else None
 
         async def _perform_search(topic: str):
             return await self._search(query,
