@@ -181,7 +181,7 @@ class TavilyClient:
                 include_answer: Union[bool, Literal["basic", "advanced"]] = None,
                 include_raw_content: Union[bool, Literal["markdown", "text"]] = None,
                 include_images: bool = None,
-                timeout: float = 60,
+                timeout: Optional[float] = 60,
                 country: str = None,
                 auto_parameters: bool = None,
                 include_favicon: bool = None,
@@ -230,7 +230,7 @@ class TavilyClient:
         if kwargs:
             data.update(kwargs)
 
-        timeout = min(timeout, 120)
+        timeout = min(timeout, 120) if timeout is not None else None
         url = self.base_url + "/search"
         payload = json.dumps(data)
 
@@ -261,7 +261,7 @@ class TavilyClient:
                include_answer: Union[bool, Literal["basic", "advanced"]] = None,
                include_raw_content: Union[bool, Literal["markdown", "text"]] = None,
                include_images: bool = None,
-               timeout: float = 60,
+               timeout: Optional[float] = 60,
                country: str = None,
                auto_parameters: bool = None,
                include_favicon: bool = None,
@@ -578,7 +578,7 @@ class TavilyClient:
                            include_domains: Sequence[str] = None,
                            exclude_domains: Sequence[str] = None,
                            max_tokens: int = 4000,
-                           timeout: float = 60,
+                           timeout: Optional[float] = 60,
                            country: str = None,
                            include_favicon: bool = None,
                            **kwargs,  # Accept custom arguments
@@ -623,7 +623,7 @@ class TavilyClient:
                    max_results: int = 5,
                    include_domains: Sequence[str] = None,
                    exclude_domains: Sequence[str] = None,
-                   timeout: float = 60,
+                   timeout: Optional[float] = 60,
                    country: str = None,
                    include_favicon: bool = None,
                    **kwargs,  # Accept custom arguments
