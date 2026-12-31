@@ -255,3 +255,24 @@ def test_async_search_legacy_max_hours_passes_through(async_interceptor, async_c
     asyncio.run(async_client.search("What is Tavily?", max_hours=24))
     request = async_interceptor.get_request()
     assert request.json()["max_hours"] == 24
+
+def test_sync_search_timeout_none(sync_interceptor, sync_client):
+    """timeout=None means no client-side timeout, as with extract()/research()."""
+    sync_interceptor.set_response(200, json=dummy_response)
+    response = sync_client.search("What is Tavily?", timeout=None)
+    request = sync_interceptor.get_request()
+    assert request.timeout is None
+    assert response == dummy_response
+
+def test_async_search_timeout_none(async_interceptor, async_client):
+    async_interceptor.set_response(200, json=dummy_response)
+    response = asyncio.run(async_client.search("What is Tavily?", timeout=None))
+    request = async_interceptor.get_request()
+    assert request.timeout is None
+    assert response == dummy_response
+
+def test_sync_search_timeout_still_clamped(sync_interceptor, sync_client):
+    sync_interceptor.set_response(200, json=dummy_response)
+    sync_client.search("What is Tavily?", timeout=999)
+    request = sync_interceptor.get_request()
+    assert request.timeout == 120
