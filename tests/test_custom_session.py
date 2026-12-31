@@ -200,14 +200,15 @@ class TestSyncCustomSession:
         client.map(url="https://example.com")
         assert sync_interceptor.get_request().headers["Authorization"] == "Bearer apim-token"
 
-    def test_custom_session_with_custom_base_url(self, sync_interceptor):
+    @pytest.mark.parametrize("base_url", ["https://apim.corp.com/tavily", "https://apim.corp.com/tavily/"])
+    def test_custom_session_with_custom_base_url(self, sync_interceptor, base_url):
         sync_interceptor.set_response(200, json={"results": []})
         custom_session = MockSession(sync_interceptor)
 
         client = sync_tavily.TavilyClient(
             api_key="tvly-test",
             session=custom_session,
-            api_base_url="https://apim.corp.com/tavily",
+            api_base_url=base_url,
         )
         client.search("test")
 
