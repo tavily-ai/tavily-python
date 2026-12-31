@@ -69,7 +69,7 @@ class TavilyClient:
         tavily_project = project_id or os.getenv("TAVILY_PROJECT")
         tavily_org = org_id or os.getenv("TAVILY_ORG_ID")
 
-        self.base_url = api_base_url or "https://api.tavily.com"
+        self.base_url = (api_base_url or "https://api.tavily.com").rstrip("/")
         self.api_key = api_key
         self._keyless = api_key is None and session is None
         self.proxies = resolved_proxies
